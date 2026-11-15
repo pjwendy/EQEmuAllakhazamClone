@@ -35,6 +35,9 @@ $path = $portal[$which][1];
 if ($which == 'docs' && isset($_GET['doc']) && preg_match('/^[a-z0-9-]+$/', $_GET['doc'])) {
     $path .= '/' . $_GET['doc'];  // one document (how items are scored, the headless API)
 }
+if ($which == 'targets' && isset($_GET['target']) && preg_match('/^[A-Za-z0-9 `\'#,.-]{2,64}$/', $_GET['target'])) {
+    $path .= '#target=' . rawurlencode($_GET['target']);  // one boss's card (the nightly report's raid wins)
+}
 if ($which == 'player' && isset($_GET['id']) && ctype_digit($_GET['id'])) {
     $path .= '/' . $_GET['id'];  // one recording, in the player
 }
