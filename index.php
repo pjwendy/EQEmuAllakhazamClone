@@ -159,6 +159,7 @@
                                                 <td  class="menu_item">
                                                     <li><a href="?a=portal&page=incidents">Incidents</a> </li>
                                                     <li><a href="?a=portal&page=backlog">Backlog</a> </li>
+                                                    <li><a href="?a=portal&page=agents">Agents</a> </li>
                                                     <li><a href="https://eq3.tail178f2a.ts.net/grafana/d/eq-servers" target="_blank" rel="noopener" title="Grafana: the three servers' machines, containers, services, cron jobs, backups, UPS">Servers (Grafana)</a> </li>
                                                     <li><a href="https://eq3.tail178f2a.ts.net/grafana/d/eq-guild" target="_blank" rel="noopener" title="Grafana: the three guilds side by side and each leader">Guilds (Grafana)</a> </li>
                                                 </td>

@@ -17,6 +17,7 @@ $portal = array(
     'releases' => array("Releases", "/releases"),
     'incidents' => array("Incidents", "/incidents"),
     'backlog' => array("Backlog", "/backlog"),
+    'agents'  => array("Agents", "/agents"),     // (the scheduled agents: what they're doing, their costs and results; the operator, 19 Nov)
     'spending' => array("Spending", "/spending"),
     'recordings' => array("Recordings", "/recordings"),
     'visitors' => array("Visitors", "/visitors"),
