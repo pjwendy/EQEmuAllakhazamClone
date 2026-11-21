@@ -44,9 +44,11 @@
     <link rel="icon" href="<?php echo htmlspecialchars(guild_dashboard_url('/logo.jpg'), ENT_QUOTES); ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- the guild's colour themes, the dashboard's own (theme.js: this guild's by default, the viewer's pick, themes of one's own), before anything draws -->
+    <script src="<?php echo htmlspecialchars(guild_dashboard_url('/theme.js'), ENT_QUOTES); ?>"></script>
     <script>
-        /* the guild dashboard's light or dark, kept the same way (its "theme"), before anything draws */
-        try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+        /* (no theme.js reached: the old light or dark) */
+        if (!window.THEME) try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
     </script>
     <link rel="stylesheet" type="text/css" href="includes/alla.css">
     <link rel="stylesheet" type="text/css" href="./zam_files/global.css">
@@ -84,7 +86,7 @@
                 <span><a href="?" class="guild-title"><b><?php echo htmlspecialchars(guild_portal_name()); ?></b></a><small><a href="?a=items">items</a> · <a href="?a=spells">spells</a> · <a href="?a=npcs">NPCs</a> · <a href="?a=zonelist">zones</a></small></span>
             </div>
             <button type="button" class="guild-menu" id="guild-menu" title="The menu">&#9776; Menu</button>
-            <button type="button" class="guild-theme" id="guild-theme" title="Light or dark">&#9680;</button>
+            <button type="button" class="guild-theme" id="guild-theme" title="Theme">&#9680;</button>
         </div>
 
         <form id="global_search">
@@ -312,7 +314,7 @@
             document.querySelector(".side_menu").addEventListener("click", function (e) {
                 if (e.target.closest("a")) document.body.classList.remove("menu-open");
             });
-            document.getElementById("guild-theme").onclick = function () {
+            if (!window.THEME) document.getElementById("guild-theme").onclick = function () {
                 var now = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
                 document.documentElement.setAttribute("data-theme", now);
                 try { localStorage.setItem("theme", now); } catch (e) {}
