@@ -17,7 +17,8 @@ $portal = array(
     'releases' => array("Releases", "/releases"),
     'incidents' => array("Incidents", "/incidents"),
     'backlog' => array("Backlog", "/backlog"),
-    'agents'  => array("Agents", "/agents"),     // (the scheduled agents: what they're doing, their costs and results; the operator, 19 Nov)
+    'agents'  => array("Agents", "/agents"),
+    'heal'    => array("Self-Healing", "/heal"),   // (the healer's report, framed like the rest: its links opened it alone, without the menu, 25 Nov)     // (the scheduled agents: what they're doing, their costs and results; the operator, 19 Nov)
     'spending' => array("Spending", "/spending"),
     'recordings' => array("Recordings", "/recordings"),
     'visitors' => array("Visitors", "/visitors"),
@@ -38,6 +39,9 @@ if ($which == 'docs' && isset($_GET['doc']) && preg_match('/^[a-z0-9-]+$/', $_GE
 }
 if ($which == 'targets' && isset($_GET['target']) && preg_match('/^[A-Za-z0-9 `\'#,.-]{2,64}$/', $_GET['target'])) {
     $path .= '#target=' . rawurlencode($_GET['target']);  // one boss's card (the nightly report's raid wins)
+}
+if ($which == 'heal' && isset($_GET['tab']) && preg_match('/^[a-z]{2,20}$/', $_GET['tab'])) {
+    $path .= '#' . $_GET['tab'];  // one of its sections (the nightly runs: from the daily report and the guild home)
 }
 if ($which == 'player' && isset($_GET['id']) && ctype_digit($_GET['id'])) {
     $path .= '/' . $_GET['id'];  // one recording, in the player
