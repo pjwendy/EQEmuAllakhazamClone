@@ -72,7 +72,7 @@ $page_title = "NPC :: " . get_npc_name_human_readable($name);
 $DebugNpc = FALSE; // for world builders, set this to false for common use
 
 $print_buffer .= "
-    <table class='display_table container_div'>
+    <table class='display_table container_div npc-page'>
         <tr valign='top'>
             <td colspan='2'>
                 <h1>" . get_npc_name_human_readable($npc["name"]) . "</h1>
@@ -125,7 +125,7 @@ function npc_held($npc) {
 }
 
 $npc_data = '
-    <table border="0" width="100%">
+    <table border="0" width="100%" class="npc-facts">
         <tbody>
             <tr>
                 <td style="width:250px !important; text-align:right"><b>Full name</b>
@@ -324,7 +324,7 @@ $print_buffer .= "</tr></table>";
 $print_buffer .= "</td><td valign='top'><table class='display_table container_div'>"; // right column height='100%'
 $print_buffer .= "<tr><td>"; // image
 // the model, the same card for every NPC, above where it spawns
-$print_buffer .= "<iframe src='" . htmlspecialchars(guild_dashboard_url("/model?race=" . intval($npc["race"]) . "&gender=" . intval($npc["gender"]) . "&w=" . npc_dress($npc) . "&h=" . npc_held($npc)), ENT_QUOTES) . "' title='Model' style='border:1px solid #d9cfb8;border-radius:10px;width:100%;min-width:300px;height:400px;display:block;margin:0 0 14px;background:rgba(255,255,255,.35)'></iframe>";
+$print_buffer .= "<iframe src='" . htmlspecialchars(guild_dashboard_url("/model?race=" . intval($npc["race"]) . "&gender=" . intval($npc["gender"]) . "&w=" . npc_dress($npc) . "&h=" . npc_held($npc) . "&t=" . intval($npc["texture"] ?? 0)), ENT_QUOTES) . "' title='Model' style='border:1px solid #d9cfb8;border-radius:10px;width:100%;min-width:300px;height:400px;display:block;margin:0 0 14px;background:rgba(255,255,255,.35)'></iframe>";
 if ($UseWikiImages) {
     $ImageFile = NpcImage($wiki_server_url, $wiki_root_name, $id);
     if ($ImageFile == "") {

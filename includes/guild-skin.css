@@ -156,6 +156,20 @@ hr { border: 0; border-top: 1px solid var(--line); }
   .display_table td, .display_table th { word-break: break-word; }
   #global_search { flex: 1 1 100%; }
   #col-main-inner-3 { padding-left: 0 !important; padding-right: 0 !important; }
+  /* an NPC's page (the bestiary's) on a phone: its columns one under the other (facts, spells, drops, the model, where it spawns), the facts
+     a two-column list with a narrow label; the old layout kept a 250px label column and the drops beside, the values one letter wide and
+     the drops off the screen (the operator, 26 Nov) */
+  table.npc-page, table.npc-page > tbody, table.npc-page > tbody > tr, table.npc-page > tbody > tr > td,
+  table.npc-page td > table, table.npc-page td > table > tbody, table.npc-page td > table > tbody > tr, table.npc-page td > table > tbody > tr > td {
+    display: block; width: auto !important; max-width: 100%; min-width: 0 !important;
+  }
+  table.npc-page table.npc-facts { display: table !important; width: 100% !important; }
+  table.npc-page table.npc-facts > tbody { display: table-row-group !important; }
+  table.npc-page table.npc-facts > tbody > tr { display: table-row !important; }
+  table.npc-page table.npc-facts > tbody > tr > td { display: table-cell !important; vertical-align: top; }
+  table.npc-page table.npc-facts > tbody > tr > td:first-child { width: 36% !important; text-align: left !important; padding-right: 10px; }
+  table.npc-page td[nowrap] { white-space: normal !important; }
+  table.npc-page iframe { min-width: 0 !important; }
 }
 
 /* a page wider than the room scrolls sideways (the wrapper around the menu and page clips what overflows) */
