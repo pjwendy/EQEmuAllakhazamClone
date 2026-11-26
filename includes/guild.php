@@ -390,14 +390,24 @@ function guild_npc_recordings_section($npc_id) {
         $groups = array_values(array_filter($kill['recs'], function ($r) { return $r['leader'] !== 'Raid'; }));
         usort($groups, function ($x, $y) { return strcasecmp($x['leader'], $y['leader']); });
         $first = $raid ?: $groups[0];
-        if ($raid) {
-            $what = preg_replace('/^Raid: /', '', $raid['title']);
-        } elseif (count($groups) == 1) {
-            $what = $groups[0]['title'];
-        } else {
-            $what = preg_replace("/^\\S+'s group /", '', $groups[0]['title']);
+        $killed = '';  // (the raid target seen dying in it: the recordings' kills; a raid-wide title can still read "aborted" for a run retried)
+        $died = false;
+        foreach ($kill['recs'] as $r) {
+            if (!empty($r['kills'])) $killed = $r['kills'];
+            foreach ($r['reasons'] ?? array() as $why) if (($why[1] ?? '') === 'death') $died = true;
         }
-        $label = $kinds[$first['kind']] ?? $first['kind'];
+        if ($killed !== '') {
+            $label = 'Killed';
+            $what = $killed . ' killed' . (count($groups) > 1 ? ' by ' . count($groups) . ' groups' : '');
+        } elseif ($raid) {
+            $label = 'Raid attempt';
+            $what = preg_replace('/^Raid: /', '', $raid['title']);
+        } else {
+            // (a group's own fight with it, no raid: Urzog's camp next to Lady Vox's lair, eq1, 25 Nov, "Killed one of ours")
+            $label = $died ? 'Killed one of ours' : ($kinds[$first['kind']] ?? $first['kind']);
+            $what = count($groups) == 1 ? $groups[0]['title'] : preg_replace("/^\\S+'s group /", '', $groups[0]['title']);
+            if ($first['kind'] === 'raid') $what = str_replace(' (a raid target)', '', $what);
+        }
         $mins = max(1, round(($kill['ended'] - $kill['started']) / 60));
         $when = (new DateTime('@' . intval($kill['started'])))->setTimezone($tz)->format('D j M H:i');
         $html .= "<div class='gp-kill'><div class='gp-kill-head'><span class='gp-kill-when'>" . $when . "</span> <span class='gp-muted'>"
