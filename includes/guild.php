@@ -365,21 +365,41 @@ function guild_npc_recordings_section($npc_id) {
     $recs = $d['recordings'] ?? array();
     $html = "<h2 class='section_header'>Recordings</h2>";
     if (!$recs) {
-        return $html . "<p>No recording of it yet (a named kill, an upgrade it drops or a death it causes keeps one).</p>";
+        return $html . "<p>No recording of a kill of it yet.</p>";
     }
-    $kinds = array('raid' => 'Raid fight', 'named' => 'Killed', 'upgrade' => 'Upgrade drop', 'death' => 'Killed one of ours', 'close call' => 'Close call', 'manual' => 'Recorded');
-    // one entry a kill (the operator, 26 Nov: "have the 1 entry for each kill and then the option of who to view it through"): a raid's
-    // recordings (the raid-wide one, "Raid", and each group's dash cam) and a named's (each leader there) overlap in time in one zone
+    // only its kills (the operator, 26 Nov: "only show kills, im not interested in raids that failed or random deaths caused outside a raid"),
+    // one entry a kill ("have the 1 entry for each kill and then the option of who to view it through"): a raid's recordings (the raid-wide
+    // one, "Raid", and each group's dash cam) and a named's (each leader there) overlap in time in one zone
+    $nr = @db_mysql_query("SELECT name FROM npc_types WHERE id = " . intval($npc_id));
+    $nrow = $nr ? mysqli_fetch_array($nr) : null;
+    $mob = strtolower(trim(preg_replace('/\d+$/', '', str_replace(array('#', '_'), array('', ' '), $nrow ? $nrow['name'] : ''))));
     usort($recs, function ($x, $y) { return $x['started'] <=> $y['started']; });
-    $kills = array();
+    $clusters = array();
     foreach ($recs as $r) {
-        $k = count($kills) - 1;
-        if ($k >= 0 && $kills[$k]['zone'] === $r['zone'] && $r['started'] <= $kills[$k]['ended'] + 60) {
-            $kills[$k]['recs'][] = $r;
-            $kills[$k]['ended'] = max($kills[$k]['ended'], $r['ended']);
+        $k = count($clusters) - 1;
+        if ($k >= 0 && $clusters[$k]['zone'] === $r['zone'] && $r['started'] <= $clusters[$k]['ended'] + 60) {
+            $clusters[$k]['recs'][] = $r;
+            $clusters[$k]['ended'] = max($clusters[$k]['ended'], $r['ended']);
         } else {
-            $kills[] = array('zone' => $r['zone'], 'started' => $r['started'], 'ended' => $r['ended'], 'recs' => array($r));
+            $clusters[] = array('zone' => $r['zone'], 'started' => $r['started'], 'ended' => $r['ended'], 'recs' => array($r));
         }
+    }
+    $kills = array();
+    foreach ($clusters as $c) {
+        // a kill: the raid target seen dying (the recordings' kills), a named kill of it ("X's group killed <it> in <zone>"), or its loot
+        // ("<it> dropped ...", an upgrade drop: it died)
+        $what = '';
+        foreach ($c['recs'] as $r) {
+            if (!empty($r['kills']) && $mob !== '' && strpos(strtolower($r['kills']), $mob) !== false) { $what = 'raid'; break; }
+            foreach ($r['reasons'] ?? array() as $why) {
+                $t = strtolower($why[2] ?? '');
+                if ($mob !== '' && (strpos($t, 'killed ' . $mob . ' in ') !== false || strpos($t, $mob . ' dropped ') === 0)) { $what = $why[2]; }
+            }
+        }
+        if ($what !== '') { $c['what'] = $what; $kills[] = $c; }
+    }
+    if (!$kills) {
+        return $html . "<p>No recording of a kill of it yet.</p>";
     }
     $kills = array_reverse($kills);  // (newest first)
     $tz = new DateTimeZone(getenv('GUILD_TZ') ?: 'Europe/Stockholm');  // (the container's clock is UTC; the guild's is Sweden's)
@@ -390,24 +410,12 @@ function guild_npc_recordings_section($npc_id) {
         $groups = array_values(array_filter($kill['recs'], function ($r) { return $r['leader'] !== 'Raid'; }));
         usort($groups, function ($x, $y) { return strcasecmp($x['leader'], $y['leader']); });
         $first = $raid ?: $groups[0];
-        $killed = '';  // (the raid target seen dying in it: the recordings' kills; a raid-wide title can still read "aborted" for a run retried)
-        $died = false;
-        foreach ($kill['recs'] as $r) {
-            if (!empty($r['kills'])) $killed = $r['kills'];
-            foreach ($r['reasons'] ?? array() as $why) if (($why[1] ?? '') === 'death') $died = true;
-        }
-        if ($killed !== '') {
-            $label = 'Killed';
-            $what = $killed . ' killed' . (count($groups) > 1 ? ' by ' . count($groups) . ' groups' : '');
-        } elseif ($raid) {
-            $label = 'Raid attempt';
-            $what = preg_replace('/^Raid: /', '', $raid['title']);
+        if ($kill['what'] === 'raid') {
+            $what = ucwords($mob) . ' killed' . (count($groups) > 1 ? ' by ' . count($groups) . ' groups' : '');
         } else {
-            // (a group's own fight with it, no raid: Urzog's camp next to Lady Vox's lair, eq1, 25 Nov, "Killed one of ours")
-            $label = $died ? 'Killed one of ours' : ($kinds[$first['kind']] ?? $first['kind']);
-            $what = count($groups) == 1 ? $groups[0]['title'] : preg_replace("/^\\S+'s group /", '', $groups[0]['title']);
-            if ($first['kind'] === 'raid') $what = str_replace(' (a raid target)', '', $what);
+            $what = preg_replace('/ in [a-z0-9_]+$/', '', $kill['what']);
         }
+        $label = 'Killed';
         $mins = max(1, round(($kill['ended'] - $kill['started']) / 60));
         $when = (new DateTime('@' . intval($kill['started'])))->setTimezone($tz)->format('D j M H:i');
         $html .= "<div class='gp-kill'><div class='gp-kill-head'><span class='gp-kill-when'>" . $when . "</span> <span class='gp-muted'>"
