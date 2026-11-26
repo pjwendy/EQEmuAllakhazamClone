@@ -192,3 +192,17 @@ tr.lr:hover, tr.dr:hover { outline: 1px solid var(--gold); }
 .dr, .s2-dr, tr.dr { background: var(--row-2) !important; }
 tr.lr a, tr.dr a, tr.lr td a, tr.dr td a { color: var(--row-link) !important; font-weight: 500; }
 tr.lr td, tr.dr td { color: var(--text) !important; }
+
+/* an NPC page's recordings: one card a kill, the groups to watch it through as chips (wrap on a phone) */
+.gp-kills { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.gp-kill { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.gp-kill-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gp-kill-when { font-weight: 600; }
+.gp-kill-head .gp-pin { margin-left: auto; }
+.gp-kill-what { margin: 3px 0 6px; overflow-wrap: anywhere; }
+.gp-kill-watch { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.gp-kill .gp-muted { color: var(--muted); font-size: 12px; }
+a.gp-chip { display: inline-block; padding: 3px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  text-decoration: none !important; font-size: 13px; line-height: 1.4; }
+a.gp-chip:hover { border-color: var(--muted); }
+a.gp-chip-raid { font-weight: 600; }

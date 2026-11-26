@@ -368,21 +368,58 @@ function guild_npc_recordings_section($npc_id) {
         return $html . "<p>No recording of it yet (a named kill, an upgrade it drops or a death it causes keeps one).</p>";
     }
     $kinds = array('raid' => 'Raid fight', 'named' => 'Killed', 'upgrade' => 'Upgrade drop', 'death' => 'Killed one of ours', 'close call' => 'Close call', 'manual' => 'Recorded');
-    $html .= "<table class='datatable'><tr><th>When</th><th>What</th><th>Group</th><th></th></tr>";
-    $tz = new DateTimeZone(getenv('GUILD_TZ') ?: 'Europe/Stockholm');  // (the container's clock is UTC; the guild's is Sweden's)
-    foreach (array_slice($recs, 0, 50) as $r) {
-        $when = (new DateTime('@' . intval($r['started'])))->setTimezone($tz)->format('D j M H:i');
-        $html .= "<tr><td style='white-space:nowrap'>" . $when . "</td><td><b>"
-            . htmlspecialchars($kinds[$r['kind']] ?? $r['kind']) . "</b> &middot; " . htmlspecialchars($r['title']) . "</td><td>" . guild_profile_link($r['leader'])
-            . "</td><td style='white-space:nowrap'><span class='gp-pin' data-rid='" . intval($r['id']) . "' data-keep='" . (empty($r['keep']) ? 0 : 1)
-            . "'></span> <a href='?a=portal&amp;page=player&amp;id=" . intval($r['id']) . "'>Watch</a></td></tr>";
+    // one entry a kill (the operator, 26 Nov: "have the 1 entry for each kill and then the option of who to view it through"): a raid's
+    // recordings (the raid-wide one, "Raid", and each group's dash cam) and a named's (each leader there) overlap in time in one zone
+    usort($recs, function ($x, $y) { return $x['started'] <=> $y['started']; });
+    $kills = array();
+    foreach ($recs as $r) {
+        $k = count($kills) - 1;
+        if ($k >= 0 && $kills[$k]['zone'] === $r['zone'] && $r['started'] <= $kills[$k]['ended'] + 60) {
+            $kills[$k]['recs'][] = $r;
+            $kills[$k]['ended'] = max($kills[$k]['ended'], $r['ended']);
+        } else {
+            $kills[] = array('zone' => $r['zone'], 'started' => $r['started'], 'ended' => $r['ended'], 'recs' => array($r));
+        }
     }
+    $kills = array_reverse($kills);  // (newest first)
+    $tz = new DateTimeZone(getenv('GUILD_TZ') ?: 'Europe/Stockholm');  // (the container's clock is UTC; the guild's is Sweden's)
+    $html .= "<div class='gp-kills'>";
+    foreach (array_slice($kills, 0, 30) as $kill) {
+        $raid = null;
+        foreach ($kill['recs'] as $r) if ($r['leader'] === 'Raid') $raid = $r;
+        $groups = array_values(array_filter($kill['recs'], function ($r) { return $r['leader'] !== 'Raid'; }));
+        usort($groups, function ($x, $y) { return strcasecmp($x['leader'], $y['leader']); });
+        $first = $raid ?: $groups[0];
+        if ($raid) {
+            $what = preg_replace('/^Raid: /', '', $raid['title']);
+        } elseif (count($groups) == 1) {
+            $what = $groups[0]['title'];
+        } else {
+            $what = preg_replace("/^\\S+'s group /", '', $groups[0]['title']);
+        }
+        $label = $kinds[$first['kind']] ?? $first['kind'];
+        $mins = max(1, round(($kill['ended'] - $kill['started']) / 60));
+        $when = (new DateTime('@' . intval($kill['started'])))->setTimezone($tz)->format('D j M H:i');
+        $html .= "<div class='gp-kill'><div class='gp-kill-head'><span class='gp-kill-when'>" . $when . "</span> <span class='gp-muted'>"
+            . $mins . " min</span> <span class='gp-pin' data-rid='" . intval($first['id']) . "' data-keep='" . (empty($first['keep']) ? 0 : 1) . "'></span></div>"
+            . "<div class='gp-kill-what'><b>" . htmlspecialchars($label) . "</b> &middot; " . htmlspecialchars($what) . "</div><div class='gp-kill-watch'>"
+            . "<span class='gp-muted'>Watch through:</span> ";
+        if ($raid) {
+            $html .= "<a class='gp-chip gp-chip-raid' href='?a=portal&amp;page=player&amp;id=" . intval($raid['id']) . "'>the whole raid</a> ";
+        }
+        foreach ($groups as $g) {
+            $html .= "<a class='gp-chip' href='?a=portal&amp;page=player&amp;id=" . intval($g['id']) . "'>" . htmlspecialchars($g['leader']) . "</a> ";
+        }
+        $html .= "</div></div>";
+    }
+    $html .= "</div>";
     // the keep pins (the operator, 9 Nov: "add the pin everywhere a recording is listed"): the dashboard's links.js draws and works them, on
-    // the public site (the same address as the dashboard; the signed-in operator); where /links.js isn't there (the Codex's own port) none show
+    // the public site (the same address as the dashboard; the signed-in operator); where /links.js isn't there (the Codex's own port) none show.
+    // One a kill: the raid-wide recording's (or the first group's)
     $pins = "<script src='/links.js'></script><script>(function () { if (typeof GL === 'undefined') return;"
           . " document.querySelectorAll('span.gp-pin').forEach(function (s) { s.innerHTML = GL.pin({id: +s.dataset.rid, keep: s.dataset.keep === '1'}); });"
           . " GL.wirePins(document); })();</script>";
-    return $html . "</table>" . (count($recs) > 50 ? "<p class='gp-muted'>The newest 50 of " . count($recs) . ".</p>" : "") . $pins;
+    return $html . (count($kills) > 30 ? "<p class='gp-muted'>The newest 30 of " . count($kills) . ".</p>" : "") . $pins;
 }
 
 // a key's doors: where it opens a locked door (peq.doors keyitem), in the zones players can reach; for the item's page (the operator, 8 Nov:
