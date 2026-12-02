@@ -115,6 +115,9 @@ function print_query_results(
                 $return_buffer .= $row[$href_name_attribute];
             }
             $return_buffer .= " (" . $row[$href_id_name] . ")</a>";
+            if ($query_description == "recipe" && function_exists('guild_verified_badge')) {
+                $return_buffer .= " " . guild_verified_badge(guild_verified('recipe', array($row[$href_id_name]))[intval($row[$href_id_name])] ?? null);
+            }
 
             if ($extra_field && $extra_field_description && $extra_skill) {
                 $return_buffer .= " - " . ucfirstwords(

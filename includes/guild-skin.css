@@ -206,3 +206,16 @@ a.gp-chip { display: inline-block; padding: 3px 9px; border: 1px solid var(--lin
   text-decoration: none !important; font-size: 13px; line-height: 1.4; }
 a.gp-chip:hover { border-color: var(--muted); }
 a.gp-chip-raid { font-weight: 600; }
+
+/* the GMs' test verdicts on recipes and quests (includes/guild.php guild_verified_badge) */
+.gv { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; line-height: 1; vertical-align: middle;
+      white-space: normal; }
+.gv b { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: 11px;
+        flex: none; color: #fff; }
+.gv-verified b { background: #2f9e44; }
+.gv-failing b { background: #f2b705; color: #2a1d00; }
+.gv-untested b { background: #2f6fd6; }
+.gv-verified { color: #2f9e44; }
+.gv-failing { color: #b8860b; }
+.gv-untested { color: #2f6fd6; }
+h2 .gv { margin-left: 8px; font-size: 13px; }

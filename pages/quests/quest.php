@@ -45,7 +45,8 @@ $npc = function ($n) use ($zone) {
 };
 
 $print_buffer .= "<table class='display_table container_div'><tr><td>";
-$print_buffer .= "<h2 class='section_header'>" . htmlspecialchars($quest['title']) . "</h2><ul>";
+$verdict = guild_quest_verdict($id, $quest['steps']);
+$print_buffer .= "<h2 class='section_header'>" . htmlspecialchars($quest['title']) . guild_verified_badge($verdict, true) . "</h2><ul>";
 if ($quest['start']) {
     $print_buffer .= "<li><b>Starts with: </b>" . $npc($quest['start']) . "</li>";
 }
@@ -73,13 +74,15 @@ if (!$quest['rewards']['items'] && $quest['rewards']['exp'] <= 0 && $quest['rewa
 $print_buffer .= "</ul>";
 
 $print_buffer .= "<h2 class='section_header'>Steps</h2><ol>";
-foreach ($quest['steps'] as $st) {
+foreach ($quest['steps'] as $si => $st) {
     $text = "<b>" . $npc($st) . "</b> ";
     if ($st['kind'] == 'handin') {
         $parts = array();
         foreach ($st['items'] as $i => $count) $parts[] = ($count > 1 ? intval($count) . " " : "") . $item($i);
         if (!empty($st['coin'])) $parts[] = quest_coin($st['coin']);
         $text .= "takes " . ($parts ? implode(", ", $parts) : "a hand-in");
+        $sv = $verdict['steps'][$si] ?? null;
+        if ($sv) $text .= " " . guild_verified_badge($sv, $sv['badge'] == 'failing');
     } else {
         $kw = array_diff($st['keywords'], array('hail'));
         $text .= $kw ? "when you say <i>" . htmlspecialchars(implode(" / ", $kw)) . "</i>" : "when you hail";

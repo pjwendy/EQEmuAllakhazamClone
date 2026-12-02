@@ -26,7 +26,8 @@ $print_buffer .= "<table  class='display_table container_div'>";
 $print_buffer .= '
 		<tr>
 			<td colspan="2">
-				<h2 class="section_header">Recipe: ' . ucfirstwords(str_replace('_', ' ', $recipe["name"])) . '</h2>
+				<h2 class="section_header">Recipe: ' . ucfirstwords(str_replace('_', ' ', $recipe["name"]))
+                    . guild_verified_badge(guild_verified('recipe', array($id))[intval($id)] ?? null, true) . '</h2>
 			</td>
 		</tr>';
 

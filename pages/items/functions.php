@@ -328,6 +328,7 @@ function return_where_item_used_trade_skills($item_id){
                     <a href='?a=recipe&id=" . $row["id"] . "'>
                         " . str_replace("_", " ", $row["name"]) . "
                     </a> (" . ucfirstwords(strip_underscores($dbskills[$row["tradeskill"]])) . ")
+                    " . (function_exists('guild_verified_badge') ? guild_verified_badge(guild_verified('recipe', array($row["id"]))[intval($row["id"])] ?? null) : "") . "
                 </li>
             ";
         }
@@ -369,6 +370,7 @@ function return_where_item_result_trade_skill($item_id){
                         " . str_replace("_", " ", $row["name"]) . "
                     </a>
                     (" . ucfirstwords(strip_underscores(strtolower($dbskills[$row["tradeskill"]]))) . ")
+                    " . (function_exists('guild_verified_badge') ? guild_verified_badge(guild_verified('recipe', array($row["id"]))[intval($row["id"])] ?? null) : "") . "
                 </li>";
         }
         $return_buffer .= "</ul></td></tr>";

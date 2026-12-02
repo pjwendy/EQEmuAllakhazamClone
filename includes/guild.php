@@ -460,3 +460,66 @@ function guild_item_doors_section($item_id) {
     }
     return $out . "</ul></td></tr>";
 }
+
+// The GMs' test verdicts on recipes and quest hand-ins (the operator, 2 Dec: "a verified badge on tradeskills and quests if they have been
+// tested and work. If its not working use a yellow exclamation badge with the reason why its failing. If it hasn't been tested use a blue
+// question mark badge for untested"): guild.gm_verified, the three servers' verdicts gathered every half hour by the puppeteer's
+// tools/gm_verified.py. A hand-in's ref is the quest's id * 100 + its step's index.
+function guild_verified($kind, $refs) {
+    static $ok = null, $cache = array();
+    if ($ok === null) {
+        try { $ok = (bool) @db_mysql_query("SELECT 1 FROM guild.gm_verified LIMIT 1"); } catch (\Throwable $e) { $ok = false; }
+    }
+    $out = array();
+    $want = array();
+    foreach ($refs as $r) {
+        $r = intval($r);
+        if (isset($cache[$kind][$r])) $out[$r] = $cache[$kind][$r]; else $want[$r] = true;
+    }
+    if ($ok && $want) {
+        $k = $kind == 'quest' ? 'quest' : 'recipe';
+        $res = @db_mysql_query("SELECT ref, badge, reason, t FROM guild.gm_verified WHERE kind = '$k' AND ref IN (" . implode(",", array_keys($want)) . ")");
+        while ($res && ($row = mysqli_fetch_array($res))) {
+            $out[intval($row['ref'])] = $cache[$kind][intval($row['ref'])] = array('badge' => $row['badge'], 'reason' => $row['reason'], 't' => floatval($row['t']));
+        }
+    }
+    return $out;
+}
+
+// a badge: verified (green tick), failing (yellow !, with why), untested (blue ?); $long: its words beside it (a page's heading)
+function guild_verified_badge($v, $long = false, $untested_why = "not tried by the GMs yet") {
+    $badge = $v['badge'] ?? 'untested';
+    $when = !empty($v['t']) ? date("j M Y", intval($v['t'])) : "";
+    if ($badge == 'verified') {
+        $title = "Verified: the GMs tested it" . ($when ? " on $when" : "") . " and it works as written";
+        $icon = "&#10003;"; $words = "Verified";
+    } elseif ($badge == 'failing') {
+        $title = "Not working: " . ($v['reason'] ?? '') . ($when ? " (tested $when)" : "");
+        $icon = "!"; $words = "Not working: " . htmlspecialchars($v['reason'] ?? '');
+    } else {
+        $badge = 'untested';
+        $title = "Untested: " . (!empty($v['reason']) ? $v['reason'] : $untested_why);
+        $icon = "?"; $words = "Untested";
+    }
+    return "<span class='gv gv-$badge' title='" . htmlspecialchars($title, ENT_QUOTES) . "'><b>$icon</b>" . ($long ? " $words" : "") . "</span>";
+}
+
+// a quest's verdict from its hand-in steps': failing if any fails (each failing step's reason), verified once every hand-in has passed,
+// else untested (how many have been verified so far)
+function guild_quest_verdict($quest_id, $steps) {
+    $refs = array();
+    foreach ($steps as $i => $st) if (($st['kind'] ?? '') == 'handin') $refs[intval($quest_id) * 100 + $i] = $i;
+    if (!$refs) return array('badge' => 'untested', 'reason' => "the GMs test hand-ins, and this quest has none", 'steps' => array());
+    $v = guild_verified('quest', array_keys($refs));
+    $steps_v = array();
+    $failing = array(); $verified = 0; $t = 0;
+    foreach ($refs as $ref => $i) {
+        $s = $v[$ref] ?? array('badge' => 'untested', 'reason' => '', 't' => 0);
+        $steps_v[$i] = $s;
+        if ($s['badge'] == 'failing') $failing[] = "step " . ($i + 1) . ": " . $s['reason'];
+        if ($s['badge'] == 'verified') { $verified++; $t = max($t, $s['t']); }
+    }
+    if ($failing) return array('badge' => 'failing', 'reason' => implode("; ", $failing), 'steps' => $steps_v);
+    if ($verified == count($refs)) return array('badge' => 'verified', 'reason' => '', 't' => $t, 'steps' => $steps_v);
+    return array('badge' => 'untested', 'reason' => "$verified of " . count($refs) . " hand-ins verified so far", 'steps' => $steps_v);
+}
