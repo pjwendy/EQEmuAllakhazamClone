@@ -165,6 +165,7 @@
                                                     <li><a href="?a=portal&page=heal">Self-Healing</a> </li>
                                                     <li><a href="https://eq3.tail178f2a.ts.net/grafana/d/eq-servers" target="_blank" rel="noopener" title="Grafana: the three servers' machines, containers, services, cron jobs, backups, UPS">Servers (Grafana)</a> </li>
                                                     <li><a href="https://eq3.tail178f2a.ts.net/grafana/d/eq-guild" target="_blank" rel="noopener" title="Grafana: the three guilds side by side and each leader">Guilds (Grafana)</a> </li>
+                                                    <li><a href="https://eq3.tail178f2a.ts.net/grafana/d/eq-progress" target="_blank" rel="noopener" title="Grafana: the guilds' progress: raids, eras, flags and keys, epics, quests and tradeskills tested">Progress (Grafana)</a> </li>
                                                 </td>
                                             </tr>
                                             <tr>
