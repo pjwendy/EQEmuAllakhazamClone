@@ -12,6 +12,7 @@ $portal = array(
     'upgrades' => array("Upgrades", "/upgrades"),
     'named'    => array("Named", "/named"),
     'roles'    => array("Roles", "/roles"),
+    'gms'      => array("GM accounts", "/gms"),   // (the operator's GMs: where each is, what it is doing and has done; 3 Dec)
     'targets'  => array("Raid Targets", "/targets"),
     'raid'     => array("Live Raid", "/raid"),
     'releases' => array("Releases", "/releases"),

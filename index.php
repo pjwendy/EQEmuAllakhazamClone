@@ -145,6 +145,7 @@
                                             <tr>
                                                 <td  class="menu_item">
                                                     <li><a href="?a=portal&page=roles">Roles</a> </li>
+                                                    <li><a href="?a=portal&page=gms">GM accounts</a> </li>
                                                     <li><a href="?a=portal&page=reports">Daily Reports</a> </li>
                                                     <li><a href="?a=portal&page=spending">Spending</a> </li>
                                                     <li><a href="?a=portal&page=recordings">Recordings</a> </li>

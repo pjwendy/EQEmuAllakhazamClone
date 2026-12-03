@@ -41,6 +41,17 @@ function guild_cells() {
     } catch (\Throwable $e) {
         $cells = array();
     }
+    // the GMs' own badge (the guild dashboard's GM_BADGE: "GM" on a purple hexagon, no cell's shape or colour; the operator, 3 Dec)
+    global $guild_gm_status;
+    try {
+        $r = mysqli_query($database, "SELECT c.name FROM character_data c JOIN account a ON a.id = c.account_id WHERE a.status >= " . intval($guild_gm_status ?: 80) . " AND c.deleted_at IS NULL");
+        while ($r && ($row = mysqli_fetch_assoc($r))) {
+            if (!isset($cells[$row['name']])) {
+                $cells[$row['name']] = array('cell' => '', 'letter' => 'GM', 'color' => '#8e44ad', 'shape' => 'hexagon', 'title' => 'GM');
+            }
+        }
+    } catch (\Throwable $e) {
+    }
     return $cells;
 }
 
@@ -55,9 +66,10 @@ function guild_cell_badge($name) {
         'square' => array('<rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2.5"/>', 11.3, 9.5),
         'triangle' => array('<path d="M8 0.5 15.7 15.2H0.3z"/>', 12.9, 7.5),
         'diamond' => array('<path d="M8 0 16 8 8 16 0 8z"/>', 10.8, 8),
+        'hexagon' => array('<path d="M8 0.3 14.9 4.15V11.85L8 15.7 1.1 11.85V4.15Z"/>', 10.6, 6.6),
     );
     list($shape, $y, $size) = $shapes[$c['shape']];
-    $title = htmlspecialchars('Cell ' . $c['letter'], ENT_QUOTES);
+    $title = htmlspecialchars($c['title'] ?? ('Cell ' . $c['letter']), ENT_QUOTES);
     return '<span class="gl-cell" role="img" aria-label="' . $title . '" title="' . $title . '" style="display:inline-block;width:1em;height:1em;line-height:0;vertical-align:-0.15em;margin-right:0.3em;flex:none">'
         . '<svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false" style="display:block"><g fill="' . htmlspecialchars($c['color'], ENT_QUOTES) . '">' . $shape . '</g>'
         . '<text x="8" y="' . $y . '" fill="#fff" font-size="' . $size . '" font-weight="700" font-family="system-ui,-apple-system,\'Segoe UI\',Arial,sans-serif" text-anchor="middle">'
@@ -102,6 +114,11 @@ function guild_map_url($name) {
         foreach (($g['roster'] ?? array()) as $c) {
             if (!empty($c['viewer_port'])) $roster['ports'][$c['name']] = intval($c['viewer_port']);
             $roster['online'][$c['name']] = !empty($c['online']);
+        }
+        // the GMs with a live map (the navmesh surveyors while they walk: the dashboard's /api/gms)
+        $gms = guild_dashboard_json('/api/gms');
+        foreach (($gms['gms'] ?? array()) as $c) {
+            if (!empty($c['viewer_port']) && !empty($c['online'])) $roster['ports'][$c['name']] = intval($c['viewer_port']);
         }
     }
     if ($name === null) return $roster;
