@@ -31,7 +31,7 @@ foreach ($rows as $r) {
     $guild = $r['guild'] ? "<a href='?a=guilds#guild-" . intval($r['guild_id']) . "'>" . htmlspecialchars($r['guild']) . "</a>" : "<span class='gp-muted'>—</span>";
     $zone = $r['zone'] ? "<a href='?a=zone&name=" . urlencode($r['zone']) . "'>" . htmlspecialchars($r['zone_name']) . "</a>" : "";
     $last = $r['last_login'] ? date('Y-m-d H:i', $r['last_login']) : "";
-    $print_buffer .= "<tr><td>" . guild_online_dot($r['name'], $r['online']) . guild_character_link($r['name'])
+    $print_buffer .= "<tr><td data-order='" . htmlspecialchars($r['name'], ENT_QUOTES) . "'>" . guild_online_dot($r['name'], $r['online']) . guild_character_link($r['name'])
         . "</td><td>" . intval($r['level']) . "</td><td>" . ($guild_races[$r['race']] ?? $r['race'])
         . "</td><td>" . ($guild_classes[$r['class']] ?? $r['class']) . "</td><td>$guild</td><td>$zone</td><td class='gp-muted'>$last</td></tr>";
 }

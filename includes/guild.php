@@ -21,8 +21,51 @@ function guild_character_url($name) {
     return str_replace('{name}', rawurlencode($name), $template);
 }
 
+// The cells' badges (the operator, 3 Dec: "give each of the cells a letter and then we can print that letter next to their name whenever we
+// display their name. A, B, C and D. I want a different colour and shape as the badge of each cell"): each leader's cell, as the runner
+// publishes it (puppeteer soldiers/cells.publish: guild.leader_cell, with the badge of general/cells.json), read once a request. Empty
+// while the table isn't there yet; a bot, or a leader in no cell, has no badge.
+function guild_cells() {
+    static $cells = null;
+    if ($cells !== null) return $cells;
+    global $database;
+    $cells = array();
+    try {
+        $r = mysqli_query($database, "SELECT leader, cell, letter, color, shape FROM guild.leader_cell");
+        while ($r && ($row = mysqli_fetch_assoc($r))) {
+            $letter = substr((string) $row['letter'], 0, 2);
+            if (!preg_match('/^[A-Za-z0-9]{1,2}$/', $letter) || !preg_match('/^#[0-9A-Fa-f]{3,8}$/', (string) $row['color'])) continue;
+            $cells[$row['leader']] = array('cell' => $row['cell'], 'letter' => $letter, 'color' => $row['color'],
+                'shape' => in_array($row['shape'], array('circle', 'square', 'triangle', 'diamond'), true) ? $row['shape'] : 'circle');
+        }
+    } catch (\Throwable $e) {
+        $cells = array();
+    }
+    return $cells;
+}
+
+// a leader's cell badge, to go before its name: the cell's shape in its colour with its letter in white, 1em high (the same as the guild
+// dashboard's links.js GL.badge draws); "" for anyone else
+function guild_cell_badge($name) {
+    $cells = guild_cells();
+    if (!isset($cells[$name])) return '';
+    $c = $cells[$name];
+    $shapes = array(
+        'circle' => array('<circle cx="8" cy="8" r="7.5"/>', 11.3, 9.5),
+        'square' => array('<rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2.5"/>', 11.3, 9.5),
+        'triangle' => array('<path d="M8 0.5 15.7 15.2H0.3z"/>', 12.9, 7.5),
+        'diamond' => array('<path d="M8 0 16 8 8 16 0 8z"/>', 10.8, 8),
+    );
+    list($shape, $y, $size) = $shapes[$c['shape']];
+    $title = htmlspecialchars('Cell ' . $c['letter'], ENT_QUOTES);
+    return '<span class="gl-cell" role="img" aria-label="' . $title . '" title="' . $title . '" style="display:inline-block;width:1em;height:1em;line-height:0;vertical-align:-0.15em;margin-right:0.3em;flex:none">'
+        . '<svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false" style="display:block"><g fill="' . htmlspecialchars($c['color'], ENT_QUOTES) . '">' . $shape . '</g>'
+        . '<text x="8" y="' . $y . '" fill="#fff" font-size="' . $size . '" font-weight="700" font-family="system-ui,-apple-system,\'Segoe UI\',Arial,sans-serif" text-anchor="middle">'
+        . htmlspecialchars($c['letter'], ENT_QUOTES) . '</text></svg></span>';
+}
+
 function guild_character_link($name) {
-    return "<a href='" . htmlspecialchars(guild_character_url($name), ENT_QUOTES) . "' target='character'>"
+    return guild_cell_badge($name) . "<a href='" . htmlspecialchars(guild_character_url($name), ENT_QUOTES) . "' target='character'>"
         . htmlspecialchars($name, ENT_QUOTES) . "</a>";
 }
 
@@ -131,7 +174,7 @@ function guild_player_header($name, $which) {
         . $btn('3d', '3D', 'ph-3d', $online, htmlspecialchars($name, ENT_QUOTES) . " in 3D, as the game draws it")
         . $btn('history', 'History', 'ph-history', true, "Where it has been and why: its trail, the last 24 hours, to replay")
         . $btn('character', 'Profile', 'ph-profile', true, "Its gear, bags, bank, corpses, upgrades and bots")
-        . "<span class='ph-name'>" . htmlspecialchars($name) . "</span><span class='ph-what'>&middot; " . $what[$which] . "</span></div>";
+        . "<span class='ph-name'>" . guild_cell_badge($name) . htmlspecialchars($name) . "</span><span class='ph-what'>&middot; " . $what[$which] . "</span></div>";
 }
 
 function guild_dashboard_url($path) {
@@ -329,7 +372,8 @@ function guild_use_active_items() {
 // a character's Profile in the portal (under its header); a bot: its owner's, at the bot
 function guild_profile_link($name, $bot = '') {
     $href = "?a=portal&page=character&name=" . rawurlencode($name) . ($bot !== '' ? "&bot=" . rawurlencode($bot) : "");
-    return "<a href='" . htmlspecialchars($href, ENT_QUOTES) . "'>" . htmlspecialchars($bot !== '' ? $bot : $name) . "</a>";
+    return ($bot === '' || $bot === $name ? guild_cell_badge($name) : '')
+        . "<a href='" . htmlspecialchars($href, ENT_QUOTES) . "'>" . htmlspecialchars($bot !== '' ? $bot : $name) . "</a>";
 }
 
 // the item page's section: who has the item, the players' characters and the bots (the operator, 7 Nov: "We should list on the item page
@@ -426,7 +470,7 @@ function guild_npc_recordings_section($npc_id) {
             $html .= "<a class='gp-chip gp-chip-raid' href='?a=portal&amp;page=player&amp;id=" . intval($raid['id']) . "'>the whole raid</a> ";
         }
         foreach ($groups as $g) {
-            $html .= "<a class='gp-chip' href='?a=portal&amp;page=player&amp;id=" . intval($g['id']) . "'>" . htmlspecialchars($g['leader']) . "</a> ";
+            $html .= "<a class='gp-chip' href='?a=portal&amp;page=player&amp;id=" . intval($g['id']) . "'>" . guild_cell_badge($g['leader']) . htmlspecialchars($g['leader']) . "</a> ";
         }
         $html .= "</div></div>";
     }

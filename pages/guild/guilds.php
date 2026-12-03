@@ -40,7 +40,7 @@ foreach ($guilds as $g) {
     $avg = $members ? number_format($levels / count($members), 1) : "–";
     $print_buffer .= "<details class='gp-guild' id='guild-" . intval($g['id']) . "' open><summary><span class='gp-guild-name'>"
         . htmlspecialchars($g['name']) . "</span> <span class='gp-muted'>" . count($members) . " members · $online online · average level $avg"
-        . ($g['leader'] ? " · led by " . htmlspecialchars($g['leader']) : "") . "</span></summary>";
+        . ($g['leader'] ? " · led by " . guild_cell_badge($g['leader']) . htmlspecialchars($g['leader']) : "") . "</span></summary>";
     if ($g['motd']) {
         $print_buffer .= "<p class='gp-muted'>" . htmlspecialchars($g['motd']) . "</p>";
     }
@@ -48,7 +48,7 @@ foreach ($guilds as $g) {
         . "<th>Race</th><th>Class</th><th>Zone</th></tr></thead><tbody>";
     foreach ($members as $m) {
         $zone = $m['zone'] ? "<a href='?a=zone&name=" . urlencode($m['zone']) . "'>" . htmlspecialchars($m['zone_name']) . "</a>" : "";
-        $print_buffer .= "<tr><td>" . guild_online_dot($m['name'], $m['online']) . guild_character_link($m['name'])
+        $print_buffer .= "<tr><td data-order='" . htmlspecialchars($m['name'], ENT_QUOTES) . "'>" . guild_online_dot($m['name'], $m['online']) . guild_character_link($m['name'])
             . "</td><td>" . htmlspecialchars($m['title'] ?: "Rank " . $m['rank']) . "</td><td>" . intval($m['level'])
             . "</td><td>" . ($guild_races[$m['race']] ?? $m['race']) . "</td><td>" . ($guild_classes[$m['class']] ?? $m['class'])
             . "</td><td>$zone</td></tr>";
