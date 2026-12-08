@@ -169,16 +169,6 @@
                                                     <li><a href="https://eq3.tail178f2a.ts.net/grafana/d/eq-progress" target="_blank" rel="noopener" title="Grafana: the guilds' progress: raids, eras, flags and keys, epics, quests and tradeskills tested">Progress (Grafana)</a> </li>
                                                 </td>
                                             </tr>
-                                            <?php if (guild_is_operator()) { /* (the signed-in operator only, as /content is; the operator, 8 Dec: "a seperate heading Future Expansions and then Content under it") */ ?>
-                                            <tr>
-                                                <td class="menuh" nowrap="1">Future Expansions...</td>
-                                            </tr>
-                                            <tr>
-                                                <td  class="menu_item">
-                                                    <li><a href="?a=portal&page=content">Content</a> </li>
-                                                </td>
-                                            </tr>
-                                            <?php } ?>
                                             <tr>
                                                 <td class="menuh" nowrap="1">Docs...</td>
                                             </tr>
