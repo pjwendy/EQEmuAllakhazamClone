@@ -19,6 +19,7 @@ $portal = array(
     'incidents' => array("Incidents", "/incidents"),
     'backlog' => array("Backlog", "/backlog"),
     'agents'  => array("Agents", "/agents"),
+    'content' => array("Content", "/content"),   // (the post-DoN content's progress: built, approximate, skipped, applied per server; the operator, 8 Dec)
     'heal'    => array("Self-Healing", "/heal"),   // (the healer's report, framed like the rest: its links opened it alone, without the menu, 25 Nov)     // (the scheduled agents: what they're doing, their costs and results; the operator, 19 Nov)
     'spending' => array("Spending", "/spending"),
     'recordings' => array("Recordings", "/recordings"),
