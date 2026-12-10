@@ -10,6 +10,7 @@ $portal = array(
     'home'     => array("The guild", "/home"),
     'reports'  => array("Daily Reports", "/reports/"),
     'paper'    => array(guild_paper_name(), "/paper"),   // (the guild's nightly paper, its archive at /paper/<day>; the operator, 10 Dec)
+    'tv'       => array(guild_tv_name(), "/tv"),         // (the guild's nightly TV bulletin, its archive at /tv/<day>; the operator, 10 Dec)
     'upgrades' => array("Upgrades", "/upgrades"),
     'named'    => array("Named", "/named"),
     'roles'    => array("Roles", "/roles"),

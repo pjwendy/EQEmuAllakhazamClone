@@ -301,6 +301,15 @@ function guild_paper_name() {
     return 'The Norrathian Crier';
 }
 
+// the guild's nightly TV bulletin (the dashboard's /tv; the operator, 10 Dec 2026), its channel by the guild's side as the paper's: the good
+// guild's (Bona) Dawnlight Evening News, the evil guild's (Mala) Neriak Nightly, the mixed guild's Norrath Tonight (puppeteer guild/tv.py)
+function guild_tv_name() {
+    $guild = guild_name();
+    if (preg_match('/\bBona$/i', $guild)) return 'Dawnlight Evening News';
+    if (preg_match('/\bMala$/i', $guild)) return 'Neriak Nightly';
+    return 'Norrath Tonight';
+}
+
 function guild_site_title($page_title = '') {
     $base = guild_portal_name();
     return $page_title !== '' ? $base . ' · ' . strip_tags($page_title) : $base;

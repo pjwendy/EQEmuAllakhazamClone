@@ -148,6 +148,7 @@
                                                     <li><a href="?a=portal&page=gms">GM accounts</a> </li>
                                                     <li><a href="?a=portal&page=reports">Daily Reports</a> </li>
                                                     <li><a href="?a=portal&page=paper"><?php echo htmlspecialchars(guild_paper_name(), ENT_QUOTES); ?></a> </li>
+                                                    <li><a href="?a=portal&page=tv"><?php echo htmlspecialchars(guild_tv_name(), ENT_QUOTES); ?></a> </li>
                                                     <li><a href="?a=portal&page=spending">Spending</a> </li>
                                                     <li><a href="?a=portal&page=recordings">Recordings</a> </li>
                                                     <?php if (guild_is_operator()) echo '<li><a href="?a=portal&page=visitors">Visitors</a> </li>'; /* (the signed-in operator only) */ ?>
