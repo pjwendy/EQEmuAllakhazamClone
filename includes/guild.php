@@ -292,6 +292,15 @@ function guild_portal_name() {
     return 'Codex ' . ($guild !== '' ? $guild : 'Intelligentia Artificialis');
 }
 
+// the guild's nightly paper (the dashboard's /paper; the operator, 10 Dec 2026: one paper a server, its guild's side): the good guild's
+// (Bona) The Dawnlight Herald, the evil guild's (Mala) The Neriak Whisper, the mixed guild's The Norrathian Crier (puppeteer guild/crier.py)
+function guild_paper_name() {
+    $guild = guild_name();
+    if (preg_match('/\bBona$/i', $guild)) return 'The Dawnlight Herald';
+    if (preg_match('/\bMala$/i', $guild)) return 'The Neriak Whisper';
+    return 'The Norrathian Crier';
+}
+
 function guild_site_title($page_title = '') {
     $base = guild_portal_name();
     return $page_title !== '' ? $base . ' · ' . strip_tags($page_title) : $base;
