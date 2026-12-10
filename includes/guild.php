@@ -310,6 +310,15 @@ function guild_tv_name() {
     return 'Norrath Tonight';
 }
 
+// the guild's news feed (the dashboard's /feed; the operator, 10 Dec 2026: "a social media format"), its wire service by the guild's side:
+// the good guild's (Bona) Dawnlight Daily, the evil guild's (Mala) The Neriak Grapevine, the mixed guild's The Norrath Wire (puppeteer guild/feed.py)
+function guild_feed_name() {
+    $guild = guild_name();
+    if (preg_match('/\bBona$/i', $guild)) return 'Dawnlight Daily';
+    if (preg_match('/\bMala$/i', $guild)) return 'The Neriak Grapevine';
+    return 'The Norrath Wire';
+}
+
 function guild_site_title($page_title = '') {
     $base = guild_portal_name();
     return $page_title !== '' ? $base . ' · ' . strip_tags($page_title) : $base;

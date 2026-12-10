@@ -11,6 +11,7 @@ $portal = array(
     'reports'  => array("Daily Reports", "/reports/"),
     'paper'    => array(guild_paper_name(), "/paper"),   // (the guild's nightly paper, its archive at /paper/<day>; the operator, 10 Dec)
     'tv'       => array(guild_tv_name(), "/tv"),         // (the guild's nightly TV bulletin, its archive at /tv/<day>; the operator, 10 Dec)
+    'feed'     => array(guild_feed_name(), "/feed"),     // (the guild's news feed, the day as it happens, back through the days at /feed/<day>; the operator, 10 Dec)
     'upgrades' => array("Upgrades", "/upgrades"),
     'named'    => array("Named", "/named"),
     'roles'    => array("Roles", "/roles"),
